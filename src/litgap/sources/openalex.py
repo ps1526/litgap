@@ -97,9 +97,7 @@ def _paper_from_work(work: dict[str, object]) -> Paper:
                         concepts.append(name)
 
     inverted = work.get("abstract_inverted_index")
-    abstract = _reconstruct_abstract(
-        inverted if isinstance(inverted, dict) else None
-    )
+    abstract = _reconstruct_abstract(inverted if isinstance(inverted, dict) else None)
 
     year = work.get("publication_year")
     citations = work.get("cited_by_count", 0)

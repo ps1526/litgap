@@ -30,9 +30,7 @@ def from_text(
     text = text.strip()
     if not text:
         raise ValueError("idea text is empty")
-    return QueryProfile(
-        text=text, title=title, source=source, keywords=keywords(text)
-    )
+    return QueryProfile(text=text, title=title, source=source, keywords=keywords(text))
 
 
 def from_file(path: str | Path) -> QueryProfile:
@@ -128,9 +126,7 @@ def _collect_docstrings(root: Path) -> list[str]:
         if module_doc:
             collected.append(module_doc)
         for node in ast.walk(tree):
-            if isinstance(
-                node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
-            ):
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
                 doc = ast.get_docstring(node)
                 if doc:
                     collected.append(doc)

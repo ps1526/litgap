@@ -61,8 +61,7 @@ class Cache:
         if not self.enabled:
             return
         self._conn.execute(
-            "INSERT OR REPLACE INTO entries (key, value, created_at) "
-            "VALUES (?, ?, ?)",
+            "INSERT OR REPLACE INTO entries (key, value, created_at) VALUES (?, ?, ?)",
             (key, value, time.time()),
         )
         self._conn.commit()

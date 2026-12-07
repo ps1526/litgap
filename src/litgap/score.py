@@ -30,9 +30,7 @@ def _tfidf_vectors(
     for tokens in docs:
         for term in set(tokens):
             df[term] += 1
-    idf = {
-        term: math.log((n + 1) / (freq + 1)) + 1.0 for term, freq in df.items()
-    }
+    idf = {term: math.log((n + 1) / (freq + 1)) + 1.0 for term, freq in df.items()}
 
     vectors: list[dict[str, float]] = []
     for tokens in docs:
@@ -60,9 +58,7 @@ def _cosine_dense(a: list[float], b: list[float]) -> float:
     return dot / (na * nb)
 
 
-def _lexical_similarities(
-    profile: QueryProfile, papers: list[Paper]
-) -> list[float]:
+def _lexical_similarities(profile: QueryProfile, papers: list[Paper]) -> list[float]:
     query_doc = content_tokens(profile.text)
     paper_docs = [content_tokens(_paper_document(p)) for p in papers]
     vectors, _ = _tfidf_vectors([query_doc, *paper_docs])

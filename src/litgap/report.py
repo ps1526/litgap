@@ -33,9 +33,7 @@ def render(report: NoveltyReport, console: Console, limit: int = 10) -> None:
     )
 
     if report.narrative:
-        console.print(
-            Panel(report.narrative, title="Analysis", border_style="cyan")
-        )
+        console.print(Panel(report.narrative, title="Analysis", border_style="cyan"))
 
     _render_prior_art(report.prior_art, console, limit)
     _render_topics(report, console)
@@ -137,9 +135,7 @@ def to_dict(report: NoveltyReport) -> dict[str, Any]:
             }
             for p in report.prior_art
         ],
-        "gaps": [
-            {"name": t.name, "paper_count": t.paper_count} for t in report.gaps
-        ],
+        "gaps": [{"name": t.name, "paper_count": t.paper_count} for t in report.gaps],
         "covered_topics": [
             {"name": t.name, "paper_count": t.paper_count}
             for t in report.covered_topics

@@ -84,9 +84,7 @@ def check(
     use_llm = llm.available() and not no_llm
     status = err_console if as_json else console
     with status.status("Searching academic sources..."):
-        papers = retrieve(
-            query_profile, limit, year_from, cache, use_arxiv=use_arxiv
-        )
+        papers = retrieve(query_profile, limit, year_from, cache, use_arxiv=use_arxiv)
 
     embed_fn = llm.embed if use_llm else None
     result = score.analyze(query_profile, papers, embed_fn=embed_fn)
@@ -124,9 +122,7 @@ def search(
     query_profile = profile.from_text(query)
     cache = Cache(enabled=not no_cache)
     with console.status("Searching academic sources..."):
-        papers = retrieve(
-            query_profile, limit, year_from, cache, use_arxiv=use_arxiv
-        )
+        papers = retrieve(query_profile, limit, year_from, cache, use_arxiv=use_arxiv)
     cache.close()
 
     papers.sort(key=lambda p: p.citation_count, reverse=True)
@@ -160,8 +156,9 @@ def cache_clear() -> None:
     cache = Cache()
     removed = cache.clear()
     cache.close()
-    console.print(f"[green]Cleared {removed} cached entr"
-                  f"{'y' if removed == 1 else 'ies'}.[/green]")
+    console.print(
+        f"[green]Cleared {removed} cached entr{'y' if removed == 1 else 'ies'}.[/green]"
+    )
 
 
 if __name__ == "__main__":
