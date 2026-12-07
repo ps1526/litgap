@@ -6,6 +6,14 @@ papers, and surfacing adjacent topics that look under-explored. It helps you
 figure out where your experiment overlaps with what already exists and where
 the real novelty might lie, straight from your terminal.
 
+Full documentation and screenshots: <https://ps1526.github.io/litgap>
+
+## Installation
+
+```bash
+uv add "git+https://github.com/ps1526/litgap.git"
+```
+
 ## Usage
 
 Describe an idea as text:
@@ -58,5 +66,15 @@ semantic similarity and writes a short novelty narrative:
 ```bash
 uv add "litgap[llm] @ git+https://github.com/ps1526/litgap.git"
 export OPENAI_API_KEY=sk-...
-litgap check --text "..." 
+litgap check --text "..."
+```
+
+## Development
+
+```bash
+uv sync --extra llm
+uv run pytest
+uv run mypy src/
+uv run ruff check
+uv run ruff format --check
 ```
