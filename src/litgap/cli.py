@@ -8,8 +8,9 @@ from typing import Annotated
 
 import typer
 from rich.console import Console
+from rich.panel import Panel
 
-from litgap import llm, profile, report, score
+from litgap import ai, profile, report, score
 from litgap.cache import Cache
 from litgap.models import QueryProfile
 from litgap.sources import retrieve
@@ -66,10 +67,24 @@ def check(
     use_arxiv: Annotated[
         bool, typer.Option("--arxiv/--no-arxiv", help="Also search arXiv preprints.")
     ] = False,
-    no_llm: Annotated[
+    ai_choice: Annotated[
+        str,
+        typer.Option(
+            "--ai",
+            help="AI backend: auto, ollama, openai, or off.",
+        ),
+    ] = "auto",
+    ai_model: Annotated[
+        str | None,
+        typer.Option("--ai-model", help="Override the Ollama model name."),
+    ] = None,
+    summarize: Annotated[
         bool,
-        typer.Option("--no-llm", help="Disable the LLM engine even if a key is set."),
-    ] = False,
+        typer.Option(
+            "--summarize/--no-summarize",
+            help="Use the AI backend to summarize file/repo input.",
+        ),
+    ] = True,
     no_cache: Annotated[
         bool, typer.Option("--no-cache", help="Bypass the local cache.")
     ] = False,
@@ -80,18 +95,41 @@ def check(
     """Assess how novel an idea is against existing literature."""
     query_profile = _build_profile(text, file, repo)
     cache = Cache(enabled=not no_cache)
-
-    use_llm = llm.available() and not no_llm
     status = err_console if as_json else console
+
+    provider = ai.get_provider(ai_choice, model=ai_model)
+
+    # AI-summarize messy input (files and repos) into a search-ready idea.
+    rich_input = file is not None or repo is not None
+    summarized = False
+    if provider is not None and summarize and rich_input:
+        label = ai.provider_label(provider)
+        with status.status(f"Summarizing input with {label}..."):
+            new_profile = ai.summarize_profile(provider, query_profile)
+        summarized = new_profile.text != query_profile.text
+        query_profile = new_profile
+        if summarized and not as_json:
+            console.print(
+                Panel(
+                    query_profile.text,
+                    title=f"Idea understood by {label}",
+                    border_style="magenta",
+                )
+            )
+
     with status.status("Searching academic sources..."):
         papers = retrieve(query_profile, limit, year_from, cache, use_arxiv=use_arxiv)
 
-    embed_fn = llm.embed if use_llm else None
+    embed_fn = None
+    if provider is not None and provider.supports_embeddings():
+        embed_fn = provider.embed
     result = score.analyze(query_profile, papers, embed_fn=embed_fn)
 
-    if use_llm:
+    if provider is not None:
         with status.status("Writing novelty narrative..."):
-            result.narrative = llm.write_narrative(query_profile, result)
+            result.narrative = ai.write_narrative(provider, query_profile, result)
+        if summarized:
+            result.engine += f" + {ai.provider_label(provider)} summary"
 
     cache.close()
 

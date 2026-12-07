@@ -47,9 +47,37 @@ using a dependency-free TF-IDF cosine similarity. The novelty score is driven by
 how close the single best match is. The gap analysis checks which of your idea's
 key terms show up in the retrieved literature and flags the ones that do not.
 
-Everything above works with **no API key**. If you set `OPENAI_API_KEY`, litgap
-additionally uses embeddings for semantic similarity and writes a short
-novelty narrative.
+Everything above works with **no API key** and **no AI model** at all.
+
+## Self-contained AI with Ollama
+
+The hardest input to search well is a **code repository**: extracting raw
+keywords from a README and docstrings produces noisy queries that often match
+nothing. litgap fixes this by asking a small language model to first read the
+repo and distill it into a clean, research-style description, which it then
+searches with.
+
+Crucially, this works **fully offline and self-contained** through a local
+[Ollama](https://ollama.com) server - no API key, nothing leaves your machine.
+litgap auto-detects a running Ollama server and picks an installed model (it
+prefers small, fast models like `llama3.2:3b` or `qwen2.5`). It will also write
+a short novelty narrative locally.
+
+```bash
+# fully local: summarize the repo and assess it, no API key needed
+litgap check --repo ./my-experiment --ai ollama
+```
+
+![litgap repo mode with local Ollama](images/repo-ai.svg)
+
+The magenta panel shows exactly what the model understood your repo to be - the
+query litgap actually searched with. You can pick the model with `--ai-model`
+(for example `--ai-model qwen2.5:7b`), or set `LITGAP_OLLAMA_MODEL`.
+
+litgap can also use the OpenAI API instead (`--ai openai`, needs the `llm`
+extra and `OPENAI_API_KEY`), which additionally enables embedding-based
+semantic similarity. The default `--ai auto` prefers local Ollama and falls
+back to OpenAI if a key is set. Pass `--ai off` to disable AI entirely.
 
 ## Installation
 
@@ -94,7 +122,8 @@ litgap check --file idea.md
 ```
 
 Point litgap at a code repository and let it extract the idea from the README,
-Python docstrings, and project config:
+Python docstrings, and project config (with a local model summarizing it, if
+one is available):
 
 ```bash
 litgap check --repo ./my-experiment
@@ -107,9 +136,11 @@ litgap check --repo ./my-experiment
 | `--limit N` | Papers to retrieve per source (default 25). |
 | `--year-from YEAR` | Only consider work from `YEAR` onward. |
 | `--arxiv` | Also search arXiv preprints. |
+| `--ai BACKEND` | AI backend: `auto` (default), `ollama`, `openai`, or `off`. |
+| `--ai-model NAME` | Override the Ollama model (e.g. `qwen2.5:7b`). |
+| `--no-summarize` | Skip AI summarization of file/repo input. |
 | `--json` | Emit the full report as JSON for scripting. |
 | `--no-cache` | Bypass the local cache for a fresh query. |
-| `--no-llm` | Force the offline lexical engine even if a key is set. |
 
 ### Quick related-paper lookup
 

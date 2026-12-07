@@ -57,16 +57,27 @@ litgap cache info
 litgap cache clear
 ```
 
-### Optional: richer analysis with an LLM
+### Optional: AI-assisted analysis
 
-litgap works with no configuration using lexical similarity. If you install
-the `llm` extra and set `OPENAI_API_KEY`, it additionally uses embeddings for
-semantic similarity and writes a short novelty narrative:
+litgap works with no configuration using lexical similarity. When an AI backend
+is available it additionally summarizes messy file/repo input into a clean
+search query and writes a short novelty narrative. Pick the backend with
+`--ai auto|ollama|openai|off` (default `auto`).
+
+Fully self-contained with a local [Ollama](https://ollama.com) server (no API
+key, nothing leaves your machine):
+
+```bash
+# with Ollama running and a small model pulled, e.g. `ollama pull llama3.2:3b`
+litgap check --repo ./my-experiment --ai ollama
+```
+
+Or use the OpenAI API (also enables embedding-based semantic similarity):
 
 ```bash
 uv add "litgap[llm] @ git+https://github.com/ps1526/litgap.git"
 export OPENAI_API_KEY=sk-...
-litgap check --text "..."
+litgap check --repo ./my-experiment --ai openai
 ```
 
 ## Development
