@@ -22,6 +22,9 @@ STOPWORDS: frozenset[str] = frozenset(
     between both did do does doing down during each few further here how
     using used use via per within without based towards toward new approach
     method methods model models using use paper work study using results
+    predict predicts predicted prediction propose proposed proposes present
+    presents presented show shows shown demonstrate demonstrates provide
+    provides import imports run runs running code file files object objects
     """.split()
 )
 
