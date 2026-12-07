@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 import tomllib
+import warnings
 from pathlib import Path
 
 from litgap.models import QueryProfile
@@ -119,7 +120,12 @@ def _collect_docstrings(root: Path) -> list[str]:
             break
         count += 1
         try:
-            tree = ast.parse(py.read_text(encoding="utf-8", errors="ignore"))
+            # Other projects' source may contain things like unescaped regex
+            # strings that emit SyntaxWarning at parse time; silence them so
+            # they don't pollute litgap's output.
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", SyntaxWarning)
+                tree = ast.parse(py.read_text(encoding="utf-8", errors="ignore"))
         except (SyntaxError, OSError):
             continue
         module_doc = ast.get_docstring(tree)
