@@ -1,0 +1,48 @@
+[project]
+name = "litgap"
+version = "0.1.0"
+description = "Assess the novelty of a research idea against prior work and surface literature gaps, from your terminal."
+readme = "README.md"
+authors = [
+    { name = "ps1526", email = "75039441+ps1526@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28.1",
+    "typer>=0.15.1",
+    "rich>=13.9.4",
+]
+
+[project.scripts]
+litgap = "litgap.cli:app"
+
+[project.optional-dependencies]
+llm = [
+    "openai>=1.59.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.4",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["litgap"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
