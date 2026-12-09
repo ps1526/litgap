@@ -8,9 +8,14 @@ without writing an abstract by hand.
 from __future__ import annotations
 
 import ast
-import tomllib
+import sys
 import warnings
 from pathlib import Path
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
 
 from litgap.models import QueryProfile
 from litgap.text import keywords
